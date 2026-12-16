@@ -1,0 +1,30 @@
+digraph AdoptionStates {
+    graph [bgcolor=white, pad=0.28, nodesep=0.4, ranksep=0.64];
+    node [shape=box, style="rounded,filled", fontname="Arial", fontsize=15,
+          color="#3D5267", fillcolor="#F5F8FC", margin="0.14,0.10"];
+    edge [fontname="Arial", fontsize=12, color="#3D5267", fontcolor="#182E44"];
+
+    initial [label="", shape=circle, style=filled, width=0.17, height=0.17, fixedsize=true, fillcolor="#182E44"];
+    draft [label="Черновик\ndraft"];
+    review [label="Первичная проверка\nreview"];
+    checks [label="Параллельные проверки\nchecks"];
+    decision [label="Решение куратора\ndecision"];
+    approved [label="Ожидание передачи\napproved"];
+    adopted [label="Животное передано\nadopted", peripheries=2];
+    rejected [label="Отказ\nrejected", peripheries=2];
+    expired [label="Закрыта по сроку\nexpired", peripheries=2];
+
+    initial -> draft [label="create [кандидат]"];
+    draft -> review [label="submit [данные действительны]"];
+    review:ne -> draft:e [label="return_for_revision\n[возраст ≥ 18, условия не подтверждены]", constraint=false];
+    review -> checks [label="start_checks\n[возраст ≥ 18, условия подтверждены]"];
+    review -> rejected [label="reject [возраст < 18]"];
+    checks:w -> checks:w [label="record_volunteer [оба поля пусты, передан result]\nrecord_vet [оба поля пусты, передан result]"];
+    checks -> decision [label="record_volunteer [введён первый результат ветеринаром, передан result]\nrecord_vet [введён первый результат волонтёром, передан result]"];
+    decision -> rejected [label="reject [хотя бы одна проверка отрицательна]"];
+    decision -> approved [label="approve [обе проверки положительны]"];
+    approved -> adopted [label="handover [передача подтверждена]"];
+    approved -> expired [label="expire [таймер 7 дней]"];
+    { rank=same; approved; rejected; }
+    { rank=same; adopted; expired; }
+}
