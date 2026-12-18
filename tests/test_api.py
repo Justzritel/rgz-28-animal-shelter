@@ -2,7 +2,9 @@ from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy.exc import SQLAlchemyError
 
+from app.db import get_db
 from app.main import app
 
 client = TestClient(app)
@@ -36,6 +38,23 @@ def test_health():
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok", "db": "ok"}
+
+
+def test_health_database_unavailable():
+    class BrokenSession:
+        def execute(self, _):
+            raise SQLAlchemyError("down")
+
+    def override_db():
+        yield BrokenSession()
+
+    app.dependency_overrides[get_db] = override_db
+    try:
+        response = client.get("/health")
+    finally:
+        app.dependency_overrides.clear()
+    assert response.status_code == 503
+    assert response.json() == {"error": "database_unavailable", "detail": "База данных недоступна"}
 
 
 def test_create_and_get():
