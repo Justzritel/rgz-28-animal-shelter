@@ -6,12 +6,23 @@
 
 ## Запуск
 
-Создайте локальный файл `.env` со своим значением переменной `POSTGRES_PASSWORD`. Для CI и временного развёртывания используется одноимённый секрет GitHub Actions.
+Скопируйте `.env.example` в `.env` и задайте своё значение переменной `POSTGRES_PASSWORD`. Для CI и временного развёртывания используется одноимённый секрет GitHub Actions.
 
 ```sh
+cp .env.example .env
 docker compose up -d --build
 curl http://localhost:8000/health
 docker compose down
+```
+
+Пример создания заявки:
+
+```sh
+curl -X POST http://localhost:8000/api/v1/adoption-requests \
+  -H "Content-Type: application/json" \
+  -H "X-Role: candidate" \
+  -H "X-Actor: Иван" \
+  -d '{"candidate_name":"Иван","candidate_age":25,"phone":"+7 900 000 00 00","animal_name":"Марта","housing_confirmed":true}'
 ```
 
 Схема базы создаётся сервисом `migrate`. Все операции API доступны в [Swagger UI](http://localhost:8000/docs). При создании и выполнении действий передавайте имя исполнителя в `X-Actor`, а роль в `X-Role`. Коды ролей — `candidate`, `curator`, `volunteer`, `vet`, `system`. Для записи результата проверки передайте `result`, при повторной отправке черновика можно исправить поля заявки.
