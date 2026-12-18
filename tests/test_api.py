@@ -2,7 +2,9 @@ from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy.exc import SQLAlchemyError
 
+from app.db import get_db
 from app.main import app
 
 client = TestClient(app)
@@ -36,6 +38,23 @@ def test_health():
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok", "db": "ok"}
+
+
+def test_health_database_unavailable():
+    class BrokenSession:
+        def execute(self, _):
+            raise SQLAlchemyError("down")
+
+    def override_db():
+        yield BrokenSession()
+
+    app.dependency_overrides[get_db] = override_db
+    try:
+        response = client.get("/health")
+    finally:
+        app.dependency_overrides.clear()
+    assert response.status_code == 503
+    assert response.json() == {"error": "database_unavailable", "detail": "База данных недоступна"}
 
 
 def test_create_and_get():
@@ -133,3 +152,49 @@ def test_filters_pagination_and_validation():
     assert set(response.json()) == {"error", "detail"}
     assert create(candidate_age=-1).status_code == 422
     assert client.get(f"{path}/{uuid4()}").status_code == 404
+
+
+def test_create_forbidden_for_curator():
+    body = {
+        "candidate_name": "Иван",
+        "candidate_age": 25,
+        "phone": "+7 900 000 00 00",
+        "animal_name": "Марта",
+        "housing_confirmed": True,
+    }
+    response = client.post(path, headers=headers("curator"), json=body)
+    assert response.status_code == 403
+    assert response.json()["error"] == "forbidden"
+
+
+def test_invalid_date_range_and_action_fields():
+    response = client.get(path, params={
+        "created_from": "2026-12-02T00:00:00Z",
+        "created_to": "2026-12-01T00:00:00Z",
+    })
+    assert response.status_code == 422
+    assert response.json()["error"] == "invalid_data"
+    assert set(response.json()) == {"error", "detail"}
+
+    id = create().json()["id"]
+    for payload in ({"result": True}, {"unknown_field": 1}):
+        response = act(id, "submit", "candidate", **payload)
+        assert response.status_code == 422
+        assert response.json()["error"] == "invalid_data"
+        assert set(response.json()) == {"error", "detail"}
+
+
+def test_available_actions_by_role_and_state():
+    id = create().json()["id"]
+    assert act(id, "submit", "candidate").status_code == 200
+    assert act(id, "start_checks", "curator").status_code == 200
+    assert client.get(f"{path}/{id}/actions", headers=headers("volunteer")).json() == ["record_volunteer"]
+    assert client.get(f"{path}/{id}/actions", headers=headers("vet")).json() == ["record_vet"]
+    assert act(id, "record_volunteer", "volunteer", result=True).status_code == 200
+    assert act(id, "record_vet", "vet", result=True).status_code == 200
+    assert act(id, "approve", "curator").status_code == 200
+    assert client.get(f"{path}/{id}/actions", headers=headers("curator")).json() == ["handover"]
+    assert client.get(f"{path}/{id}/actions", headers=headers("system")).json() == ["expire"]
+    assert act(id, "handover", "curator").status_code == 200
+    assert client.get(f"{path}/{id}/actions", headers=headers("curator")).json() == []
+    assert client.get(f"{path}/{id}/actions", headers=headers("system")).json() == []
