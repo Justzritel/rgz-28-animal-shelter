@@ -72,7 +72,7 @@
       <bpmn:outgoing>F8</bpmn:outgoing>
       <bpmn:outgoing>F9</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:sendTask id="Revise" messageRef="Message_Revision" name="Вернуть заявку на доработку">
+    <bpmn:sendTask id="Revise" messageRef="Message_Revision" name="Вернуть заявку&#10;на доработку">
       <bpmn:incoming>F6</bpmn:incoming>
       <bpmn:outgoing>F7</bpmn:outgoing>
     </bpmn:sendTask>
@@ -80,7 +80,7 @@
       <bpmn:incoming>F8</bpmn:incoming>
       <bpmn:outgoing>F10</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:userTask id="RejectAge" name="Отклонить заявку по возрасту">
+    <bpmn:userTask id="RejectAge" name="Отклонить заявку&#10;по возрасту">
       <bpmn:incoming>F9</bpmn:incoming>
       <bpmn:outgoing>F19</bpmn:outgoing>
     </bpmn:userTask>
@@ -115,7 +115,7 @@
       <bpmn:incoming>F17</bpmn:incoming>
       <bpmn:outgoing>F22</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:userTask id="RejectResult" name="Отклонить заявку по итогам проверок">
+    <bpmn:userTask id="RejectResult" name="Отклонить заявку&#10;по итогам проверок">
       <bpmn:incoming>F18</bpmn:incoming>
       <bpmn:outgoing>F20</bpmn:outgoing>
     </bpmn:userTask>
@@ -206,7 +206,7 @@
       <bpmndi:BPMNShape id="Start_di" bpmnElement="Start">
         <dc:Bounds x="122" y="221" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="93" y="264" width="96" height="28" />
+          <dc:Bounds x="98" y="264" width="84" height="28" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Register_di" bpmnElement="Register">
@@ -225,13 +225,13 @@
         <dc:Bounds x="755" y="425" width="50" height="50" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Revise_di" bpmnElement="Revise">
-        <dc:Bounds x="839" y="341" width="144" height="61" />
+        <dc:Bounds x="839" y="334" width="144" height="74" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Launch_di" bpmnElement="Launch">
         <dc:Bounds x="839" y="419" width="144" height="62" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="RejectAge_di" bpmnElement="RejectAge">
-        <dc:Bounds x="839" y="525" width="144" height="61" />
+        <dc:Bounds x="839" y="520" width="144" height="76" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Fork_di" bpmnElement="Fork">
         <dc:Bounds x="1012" y="425" width="50" height="50" />
@@ -255,7 +255,7 @@
         <dc:Bounds x="1639" y="419" width="132" height="62" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="RejectResult_di" bpmnElement="RejectResult">
-        <dc:Bounds x="1639" y="512" width="132" height="61" />
+        <dc:Bounds x="1639" y="505" width="160" height="75" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="JoinReject_di" bpmnElement="JoinReject" isMarkerVisible="true">
         <dc:Bounds x="1895" y="517" width="50" height="50" />
@@ -316,7 +316,7 @@
         <di:waypoint x="780" y="371" />
         <di:waypoint x="839" y="371" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="680" y="327" width="153" height="38" />
+          <dc:Bounds x="665" y="326" width="140" height="44" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="F7_di" bpmnElement="F7">
@@ -391,13 +391,13 @@
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="F19_di" bpmnElement="F19">
-        <di:waypoint x="911" y="586" />
+        <di:waypoint x="911" y="596" />
         <di:waypoint x="911" y="821" />
         <di:waypoint x="1920" y="821" />
         <di:waypoint x="1920" y="567" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="F20_di" bpmnElement="F20">
-        <di:waypoint x="1771" y="542" />
+        <di:waypoint x="1799" y="542" />
         <di:waypoint x="1895" y="542" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="F21_di" bpmnElement="F21">
@@ -436,7 +436,7 @@
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="M3_di" bpmnElement="M3">
-        <di:waypoint x="911" y="341" />
+        <di:waypoint x="911" y="334" />
         <di:waypoint x="911" y="103" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="915" y="129" width="125" height="30" />
